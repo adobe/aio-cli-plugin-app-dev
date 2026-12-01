@@ -14,7 +14,6 @@ const ora = require('ora')
 const fs = require('fs-extra')
 const https = require('node:https')
 const getPort = require('get-port')
-const open = require('open')
 const chalk = require('chalk')
 
 const { Flags, ux } = require('@oclif/core')
@@ -66,11 +65,12 @@ class Dev extends BaseCommand {
     }
   }
 
-  displayFrontendUrl (flags, frontendUrl) {
+  async displayFrontendUrl (flags, frontendUrl) {
     this.log(chalk.blue(chalk.bold(`To view your local application:\n  -> ${frontendUrl}`)))
     const launchUrl = this.getLaunchUrlPrefix() + frontendUrl
     if (flags.open) {
       this.log(chalk.blue(chalk.bold(`Opening your deployed application in the Experience Cloud shell:\n  -> ${launchUrl}`)))
+      const { default: open } = await import('open')
       open(launchUrl)
     } else {
       this.log(chalk.blue(chalk.bold(`To view your deployed application in the Experience Cloud shell:\n  -> ${launchUrl}`)))
@@ -207,7 +207,7 @@ class Dev extends BaseCommand {
     }
 
     if (hasFrontend) {
-      this.displayFrontendUrl(flags, frontendUrl)
+      await this.displayFrontendUrl(flags, frontendUrl)
     }
     if (hasBackend) {
       this.displayActionUrls(actionUrls)
@@ -273,6 +273,7 @@ class Dev extends BaseCommand {
     const actualPort = await getPort({ port })
     server.listen(actualPort)
     this.log('A self signed development certificate has been generated, you will need to accept it in your browser in order to use it.')
+    const { default: open } = await import('open')
     open(`https://localhost:${actualPort}`)
 
     ux.action.start('Waiting for the certificate to be accepted.')

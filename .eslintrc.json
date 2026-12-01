@@ -14,6 +14,7 @@
         "ecmaVersion": "latest"
     },
     "rules": {
+        "node/no-unsupported-features/es-syntax": ["error", { "ignores": ["dynamicImport"] }],
         "jsdoc/tag-lines": [
             // The Error level should be `error`, `warn`, or `off` (or 2, 1, or 0)
             "error",

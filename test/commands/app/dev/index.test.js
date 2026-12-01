@@ -16,7 +16,7 @@ const BaseCommand = require('../../../../src/BaseCommand')
 const Cleanup = require('../../../../src/lib/cleanup')
 
 const cloneDeep = require('lodash.clonedeep')
-const open = require('open')
+const open = jest.fn()
 const { ux } = require('@oclif/core')
 
 const { runDev: mockRunDev } = require('../../../../src/lib/run-dev')
@@ -26,7 +26,7 @@ const mockConfig = require('@adobe/aio-lib-core-config')
 const mockHttps = require('node:https')
 const { createWatcher } = require('../../../../src/lib/actions-watcher')
 
-jest.mock('open', () => jest.fn())
+jest.unstable_mockModule('open', () => ({ default: open }))
 jest.mock('../../../../src/lib/run-dev')
 jest.mock('../../../../src/lib/app-helper')
 jest.mock('../../../../src/lib/actions-watcher')
@@ -414,6 +414,7 @@ describe('run', () => {
     await command.run()
     expect(command.log).toHaveBeenCalledWith('press CTRL+C to terminate the dev environment') // success
     expect(command.error).not.toHaveBeenCalled()
+    expect(open).toHaveBeenLastCalledWith(expect.stringContaining('https://my.launch.prefix/'))
   })
 })
 
