@@ -71,7 +71,11 @@ class Dev extends BaseCommand {
     if (flags.open) {
       this.log(chalk.blue(chalk.bold(`Opening your deployed application in the Experience Cloud shell:\n  -> ${launchUrl}`)))
       const { default: open } = await import('open')
-      open(launchUrl)
+      try {
+        await open(launchUrl)
+      } catch (e) {
+        this.warn(`Could not open browser: ${e.message}`)
+      }
     } else {
       this.log(chalk.blue(chalk.bold(`To view your deployed application in the Experience Cloud shell:\n  -> ${launchUrl}`)))
     }
@@ -274,7 +278,11 @@ class Dev extends BaseCommand {
     server.listen(actualPort)
     this.log('A self signed development certificate has been generated, you will need to accept it in your browser in order to use it.')
     const { default: open } = await import('open')
-    open(`https://localhost:${actualPort}`)
+    try {
+      await open(`https://localhost:${actualPort}`)
+    } catch (e) {
+      this.warn(`Could not open browser: ${e.message}`)
+    }
 
     ux.action.start('Waiting for the certificate to be accepted.')
 

@@ -416,6 +416,38 @@ describe('run', () => {
     expect(command.error).not.toHaveBeenCalled()
     expect(open).toHaveBeenLastCalledWith(expect.stringContaining('https://my.launch.prefix/'))
   })
+
+  test('run with --open flag, browser cannot be opened', async () => {
+    command.argv = ['--open']
+    command.warn = jest.fn()
+    open.mockImplementation(async (url) => {
+      if (url.startsWith('https://my.launch.prefix/')) {
+        throw new Error('spawn xdg-open ENOENT')
+      }
+    })
+    const appConfig = {
+      manifest: { full: { packages: {} } },
+      hooks: {
+      },
+      app: {
+        hasFrontend: true,
+        hasBackend: true
+      }
+    }
+
+    command.getAppExtConfigs.mockResolvedValueOnce({ myextension: appConfig })
+    mockRunDev.mockResolvedValue({
+      frontEndUrl: 'https://localhost:9080',
+      actionUrls: {},
+      serverCleanup: () => {}
+    })
+
+    await command.run()
+    expect(open).toHaveBeenLastCalledWith(expect.stringContaining('https://my.launch.prefix/'))
+    expect(command.warn).toHaveBeenCalledWith('Could not open browser: spawn xdg-open ENOENT')
+    expect(command.log).toHaveBeenCalledWith('press CTRL+C to terminate the dev environment') // success
+    expect(command.error).not.toHaveBeenCalled()
+  })
 })
 
 describe('getOrGenerateCertificates', () => {
@@ -488,6 +520,21 @@ describe('getOrGenerateCertificates', () => {
 
     await expect(command.getOrGenerateCertificates({ ...certConfig, maxWaitTimeSeconds: 0.5 }))
       .resolves.toEqual({ cert: certConfig.pubCertPath, key: certConfig.privateKeyPath })
+  })
+
+  test('browser cannot be opened to accept the cert', async () => {
+    command.warn = jest.fn()
+    open.mockRejectedValueOnce(new Error('spawn xdg-open ENOENT'))
+    mockHttps.createServer.mockImplementationOnce(() => {
+      return {
+        listen: jest.fn(),
+        close: jest.fn()
+      }
+    })
+
+    await expect(command.getOrGenerateCertificates({ ...certConfig, maxWaitTimeSeconds: 0.5 }))
+      .resolves.toEqual({ cert: certConfig.pubCertPath, key: certConfig.privateKeyPath })
+    expect(command.warn).toHaveBeenCalledWith('Could not open browser: spawn xdg-open ENOENT')
   })
 })
 
