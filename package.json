@@ -27,7 +27,7 @@
     "inquirer": "^12",
     "livereload": "^0.9.3",
     "lodash.clonedeep": "^4.5.0",
-    "open": "^8.4.2",
+    "open": "^11.0.4",
     "ora": "^5",
     "upath": "^2.0.1"
   },
@@ -70,7 +70,7 @@
   },
   "scripts": {
     "lint": "eslint src test e2e",
-    "unit-tests": "jest -c jest.config.js test",
+    "unit-tests": "node --experimental-vm-modules node_modules/jest/bin/jest.js -c jest.config.js test",
     "test": "npm run unit-tests && npm run lint",
     "prepack": "oclif manifest && oclif readme --no-aliases",
     "postpack": "rm -f oclif.manifest.json",
